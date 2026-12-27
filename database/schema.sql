@@ -36,7 +36,3 @@ CREATE TABLE IF NOT EXISTS transactions (
     CHECK (amount > 0),
     CHECK (TRIM(description) <> '')
 );
-
-drop Table categories;
-drop Table transactions;
-drop Table users;
