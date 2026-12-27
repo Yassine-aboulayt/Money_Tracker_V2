@@ -1,15 +1,17 @@
 <?php
 session_start();
-require 'config/database.php';
-
+require_once __DIR__ . '/config/database.php';
 if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['csrf'] ?? '') !== $_SESSION['csrf']) {
-    exit('Formulaire refusé.');
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $tokenFromForm = $_POST['csrf'] ?? '';
 
+    if (!hash_equals($_SESSION['csrf'], $tokenFromForm)) {
+        exit('Formulaire expiré. Rechargez la page et réessayez.');
+    }
+}
 function requireLogin()
 {
     if (empty($_SESSION['user_id'])) {
@@ -17,3 +19,4 @@ function requireLogin()
         exit;
     }
 }
+?>
