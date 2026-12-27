@@ -1,12 +1,6 @@
 <?php
 $title = $title ?? ($pageTitle ?? 'Money Tracker');
 $activePage = $activePage ?? '';
-if (!function_exists('e')) {
-    function e($value)
-    {
-        return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
-    }
-}
 ?>
 <!doctype html>
 <html lang="fr">
