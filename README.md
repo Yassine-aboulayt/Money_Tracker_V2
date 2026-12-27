@@ -21,20 +21,22 @@ Money Tracker V2 est une application web de finances personnelles. Chaque utilis
 ## Installation
 
 1. Démarrez Docker Desktop.
-2. Depuis la racine du projet, créez le fichier local `.env` à partir du modèle :
+2. Créez un fichier `.env` à la racine du projet avec ces variables :
 
-```powershell
-Copy-Item .env.example .env
+```env
+DB_DATABASE=money_tracker
+DB_USERNAME=money_user
+DB_PASSWORD=choisir-un-mot-de-passe-local
+MYSQL_ROOT_PASSWORD=choisir-un-autre-mot-de-passe-local
 ```
 
-3. Ouvrez `.env` et définissez les mots de passe locaux de la base de données.
-4. Lancez l’application :
+3. Lancez l’application depuis la racine du projet :
 
 ```bash
 docker compose --env-file .env -f docker/compose.yaml up -d --build
 ```
 
-5. Ouvrez [http://localhost:8080](http://localhost:8080) et créez un compte.
+4. Ouvrez [http://localhost:8080](http://localhost:8080) et créez un compte.
 
 Pour arrêter les conteneurs :
 
@@ -42,7 +44,7 @@ Pour arrêter les conteneurs :
 docker compose --env-file .env -f docker/compose.yaml down
 ```
 
-Le vrai fichier `.env` est ignoré par Git. Seul `.env.example`, sans mot de passe réel, est versionné.
+Le fichier `.env` est ignoré par Git et ne doit pas être ajouté au dépôt.
 
 ## Base de données
 
@@ -58,7 +60,6 @@ Docker charge le schéma lors de la première initialisation d’un volume MySQL
 
 ```text
 .
-├── .env.example
 ├── .gitignore
 ├── database/schema.sql
 ├── docker/compose.yaml
