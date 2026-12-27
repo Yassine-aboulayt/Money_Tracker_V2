@@ -1,6 +1,10 @@
 <?php
-session_start();
-session_unset();
-session_destroy();
+require 'auth.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $_SESSION = [];
+    session_destroy();
+}
+
 header('Location: login.php');
 exit;
+?>
