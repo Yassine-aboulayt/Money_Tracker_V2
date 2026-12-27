@@ -1,76 +1,83 @@
 # Money Tracker V2
 
-Money Tracker V2 est une application web de finances personnelles. Elle permet à chaque utilisateur de suivre ses revenus et ses dépenses, d’organiser ses catégories et de consulter son solde.
+Money Tracker V2 est une application web de finances personnelles. Chaque utilisateur peut suivre ses revenus et ses dépenses, organiser ses catégories et consulter son solde.
 
 ## Fonctionnalités
 
 - Création de compte, connexion et déconnexion.
-- Tableau de bord avec revenus, dépenses, solde total et résumé du mois.
+- Tableau de bord avec les revenus, les dépenses, le solde total et le résumé du mois.
 - Ajout, modification et suppression des transactions.
 - Catégories personnelles pour les revenus et les dépenses.
-- Recherche des transactions par catégorie et période, avec tri par date ou montant.
-- Protection des pages privées et séparation des données par utilisateur.
+- Filtrage des transactions par catégorie et période, avec tri par date ou montant.
+- Données financières séparées pour chaque utilisateur.
 
 ## Technologies
 
 - PHP 8.3 avec PDO.
 - MySQL 8.4.
-- HTML avec classes Tailwind CSS dans les pages PHP.
+- Tailwind CSS chargé dans les pages PHP.
 - Docker Compose.
 
-## Lancer le projet
+## Installation
 
-Depuis le dossier `Money_Tracker_V2`, démarrez Docker Desktop puis exécutez :
+1. Démarrez Docker Desktop.
+2. Depuis la racine du projet, créez le fichier local `.env` à partir du modèle :
 
-```bash
-docker compose -f docker/compose.yaml up -d --build
+```powershell
+Copy-Item .env.example .env
 ```
 
-Ouvrez ensuite [http://localhost:8080](http://localhost:8080) et créez un compte.
+3. Ouvrez `.env` et définissez les mots de passe locaux de la base de données.
+4. Lancez l’application :
+
+```bash
+docker compose --env-file .env -f docker/compose.yaml up -d --build
+```
+
+5. Ouvrez [http://localhost:8080](http://localhost:8080) et créez un compte.
 
 Pour arrêter les conteneurs :
 
 ```bash
-docker compose -f docker/compose.yaml down
+docker compose --env-file .env -f docker/compose.yaml down
 ```
+
+Le vrai fichier `.env` est ignoré par Git. Seul `.env.example`, sans mot de passe réel, est versionné.
 
 ## Base de données
 
-Le fichier `database/schema.sql` définit trois tables :
+`database/schema.sql` définit les tables suivantes :
 
-- `users` contient les comptes.
-- `categories` contient les catégories liées à un utilisateur.
-- `transactions` contient les revenus et dépenses, leur catégorie, leur montant et leur date.
+- `users` : comptes utilisateurs.
+- `categories` : catégories liées à un utilisateur et à un type d’opération.
+- `transactions` : revenus et dépenses, avec leur catégorie, montant et date.
 
-Le schéma est chargé automatiquement à la première initialisation d’un volume MySQL. Avec un volume déjà existant, Docker conserve la base actuelle et ne relance pas automatiquement le fichier SQL.
+Docker charge le schéma lors de la première initialisation d’un volume MySQL. Un volume existant est conservé et le schéma n’est pas relancé automatiquement.
 
-## Structure du projet
+## Organisation des fichiers
 
 ```text
 .
-├── database/
-│   └── schema.sql
-├── docker/
-│   ├── compose.yaml
-│   └── Dockerfile
-├── docs/
-│   ├── diagramme-cas-utilisation.md
-│   └── diagramme-erd.md
-├── src/
-│   ├── config/database.php
-│   ├── auth.php
-│   ├── header.php
-│   ├── index.php
-│   ├── login.php
-│   ├── register.php
-│   ├── logout.php
-│   ├── categories.php
-│   ├── edit_category.php
-│   ├── transactions.php
-│   └── edit_transaction.php
-└── README.md
+├── .env.example
+├── .gitignore
+├── database/schema.sql
+├── docker/compose.yaml
+├── docker/Dockerfile
+├── docs/diagramme-cas-utilisation.md
+├── docs/diagramme-erd.md
+├── src/config/database.php
+├── src/auth.php
+├── src/header.php
+├── src/index.php
+├── src/login.php
+├── src/register.php
+├── src/logout.php
+├── src/categories.php
+├── src/edit_category.php
+├── src/transactions.php
+└── src/edit_transaction.php
 ```
 
 ## Sécurité
 
-Les mots de passe sont enregistrés avec `password_hash()` et vérifiés avec `password_verify()`. Les accès SQL utilisent PDO et des requêtes préparées. Les pages privées vérifient la session et les formulaires utilisent un jeton CSRF. Les données affichées sont échappées avant leur insertion dans le HTML.
+Les mots de passe sont enregistrés avec `password_hash()` et vérifiés avec `password_verify()`. PDO utilise des requêtes préparées. Les pages privées vérifient la session, les formulaires utilisent un jeton CSRF et les valeurs affichées sont échappées pour le HTML.
