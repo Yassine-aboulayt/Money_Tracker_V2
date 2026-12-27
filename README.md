@@ -1,34 +1,76 @@
 # Money Tracker V2
 
-Application de gestion de finances personnelles en PHP et MySQL. Chaque personne connectée peut gérer uniquement ses propres catégories et opérations.
+Money Tracker V2 est une application web de finances personnelles. Elle permet à chaque utilisateur de suivre ses revenus et ses dépenses, d’organiser ses catégories et de consulter son solde.
 
-## Démarrer avec Docker
+## Fonctionnalités
 
-Depuis le dossier `Money_Tracker_V2`, lancez :
+- Création de compte, connexion et déconnexion.
+- Tableau de bord avec revenus, dépenses, solde total et résumé du mois.
+- Ajout, modification et suppression des transactions.
+- Catégories personnelles pour les revenus et les dépenses.
+- Recherche des transactions par catégorie et période, avec tri par date ou montant.
+- Protection des pages privées et séparation des données par utilisateur.
+
+## Technologies
+
+- PHP 8.3 avec PDO.
+- MySQL 8.4.
+- HTML avec classes Tailwind CSS dans les pages PHP.
+- Docker Compose.
+
+## Lancer le projet
+
+Depuis le dossier `Money_Tracker_V2`, démarrez Docker Desktop puis exécutez :
 
 ```bash
 docker compose -f docker/compose.yaml up -d --build
 ```
 
-Puis ouvrez `http://localhost:8080` et créez un compte. Pour arrêter :
+Ouvrez ensuite [http://localhost:8080](http://localhost:8080) et créez un compte.
+
+Pour arrêter les conteneurs :
 
 ```bash
 docker compose -f docker/compose.yaml down
 ```
 
-La base est créée à partir de `database/schema.sql` lorsque Docker initialise un nouveau volume MySQL. Si la base existe déjà, importez `database/schema.sql` depuis votre outil MySQL pour créer les tables manquantes. Évitez de supprimer le volume si vous souhaitez conserver vos données.
+## Base de données
 
-## Arborescence
+Le fichier `database/schema.sql` définit trois tables :
 
-- `database/schema.sql` : tables MySQL.
-- `docker/compose.yaml` et `docker/Dockerfile` : configuration de lancement.
-- `docs/` : diagrammes de cas d’utilisation et de base de données.
-- `src/config/database.php` : connexion PDO.
-- `src/auth.php` : session, CSRF et contrôle d’accès.
-- `src/register.php`, `src/login.php`, `src/logout.php` : authentification.
-- `src/index.php` : tableau de bord.
-- `src/transactions.php`, `src/edit_transaction.php` : opérations financières.
-- `src/categories.php`, `src/edit_category.php` : catégories.
-- Le style utilise Tailwind CSS directement dans `src/header.php`. Il n'y a pas de fichier CSS séparé.
+- `users` contient les comptes.
+- `categories` contient les catégories liées à un utilisateur.
+- `transactions` contient les revenus et dépenses, leur catégorie, leur montant et leur date.
 
-Les fonctionnalités bonus (cartes bancaires, export PDF/CSV, graphiques, OTP et transferts) ne sont pas incluses.
+Le schéma est chargé automatiquement à la première initialisation d’un volume MySQL. Avec un volume déjà existant, Docker conserve la base actuelle et ne relance pas automatiquement le fichier SQL.
+
+## Structure du projet
+
+```text
+.
+├── database/
+│   └── schema.sql
+├── docker/
+│   ├── compose.yaml
+│   └── Dockerfile
+├── docs/
+│   ├── diagramme-cas-utilisation.md
+│   └── diagramme-erd.md
+├── src/
+│   ├── config/database.php
+│   ├── auth.php
+│   ├── header.php
+│   ├── index.php
+│   ├── login.php
+│   ├── register.php
+│   ├── logout.php
+│   ├── categories.php
+│   ├── edit_category.php
+│   ├── transactions.php
+│   └── edit_transaction.php
+└── README.md
+```
+
+## Sécurité
+
+Les mots de passe sont enregistrés avec `password_hash()` et vérifiés avec `password_verify()`. Les accès SQL utilisent PDO et des requêtes préparées. Les pages privées vérifient la session et les formulaires utilisent un jeton CSRF. Les données affichées sont échappées avant leur insertion dans le HTML.
