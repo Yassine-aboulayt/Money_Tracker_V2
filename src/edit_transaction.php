@@ -1,32 +1,101 @@
 <?php
-$title = $title ?? ($pageTitle ?? 'Money Tracker');
-$activePage = $activePage ?? '';
+require 'auth.php';
+requireLogin();
+
+$userId = $_SESSION['user_id'];
+$transactionId = (int)($_GET['id'] ?? 0);
+$message = '';
+
+$query = $pdo->prepare('SELECT * FROM transactions WHERE id = ? AND users_id = ?');
+$query->execute([$transactionId, $userId]);
+$transaction = $query->fetch();
+
+if (!$transaction) {
+    http_response_code(404);
+    exit('Transaction introuvable.');
+}
+
+$categoryQuery = $pdo->prepare(
+    'SELECT id, name FROM categories WHERE users_id = ? AND type = ? ORDER BY name'
+);
+$categoryQuery->execute([$userId, $transaction['type']]);
+$categories = $categoryQuery->fetchAll();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $amount = (float)($_POST['amount'] ?? 0);
+    $description = trim($_POST['description'] ?? '');
+    $date = $_POST['date'] ?? '';
+    $categoryId = (int)($_POST['category'] ?? 0);
+
+    $checkCategory = $pdo->prepare(
+        'SELECT id FROM categories WHERE id = ? AND users_id = ? AND type = ?'
+    );
+    $checkCategory->execute([$categoryId, $userId, $transaction['type']]);
+
+    if (!$checkCategory->fetch()) {
+        $message = 'Choisissez une catégorie valide.';
+    } elseif ($amount <= 0) {
+        $message = 'Le montant doit être supérieur à zéro.';
+    } elseif ($description === '') {
+        $message = 'Entrez une description.';
+    } elseif (!strtotime($date)) {
+        $message = 'Choisissez une date valide.';
+    } else {
+        $update = $pdo->prepare(
+            'UPDATE transactions
+             SET category_id = ?, amount = ?, description = ?, transaction_date = ?
+             WHERE id = ? AND users_id = ?'
+        );
+        $update->execute([$categoryId, $amount, $description, $date, $transactionId, $userId]);
+        header('Location: transactions.php?type=' . $transaction['type']);
+        exit;
+    }
+}
+
+$title = 'Modifier une opération';
+$activePage = $transaction['type'];
+require 'header.php';
 ?>
-<!doctype html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($title) ?> - Money Tracker</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-<?php if (!empty($_SESSION['user_id'])): ?>
-    <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <a href="index.php" class="text-xl font-bold text-emerald-700">Money Tracker</a>
-            <nav class="flex flex-wrap items-center gap-2" aria-label="Navigation principale">
-                <a class="rounded-lg px-3 py-2 text-sm font-medium <?= $activePage === 'dashboard' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50' ?>" href="index.php">Dashboard</a>
-                <a class="rounded-lg px-3 py-2 text-sm font-medium <?= $activePage === 'income' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50' ?>" href="transactions.php?type=income">Revenus</a>
-                <a class="rounded-lg px-3 py-2 text-sm font-medium <?= $activePage === 'expense' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50' ?>" href="transactions.php?type=expense">Dépenses</a>
-                <a class="rounded-lg px-3 py-2 text-sm font-medium <?= $activePage === 'categories' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50' ?>" href="categories.php">Catégories</a>
-                <form method="post" action="logout.php">
-                    <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
-                    <button class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Déconnexion</button>
-                </form>
-            </nav>
-        </div>
-    </header>
+
+<div class="flex items-end justify-between gap-4">
+    <div>
+        <p class="text-sm font-semibold uppercase tracking-wide text-emerald-700"><?= $transaction['type'] === 'income' ? 'Revenus' : 'Dépenses' ?></p>
+        <h1 class="mt-1 text-3xl font-bold">Modifier l’opération</h1>
+    </div>
+    <a href="transactions.php?type=<?= e($transaction['type']) ?>" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50">Retour</a>
+</div>
+
+<?php if ($message !== ''): ?>
+    <p class="rounded-lg border border-red-200 bg-red-50 p-3 text-red-700"><?= e($message) ?></p>
 <?php endif; ?>
 
-<main class="mx-auto max-w-7xl space-y-6 px-5 py-8">
+<section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    <form method="post" class="grid gap-4 sm:grid-cols-2">
+        <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
+        <div>
+            <label for="amount" class="mb-1 block text-sm font-medium">Montant (DH)</label>
+            <input id="amount" type="number" name="amount" min="0.01" step="0.01" value="<?= e($transaction['amount']) ?>" required class="w-full rounded-lg border border-slate-300 px-3 py-3">
+        </div>
+        <div>
+            <label for="date" class="mb-1 block text-sm font-medium">Date</label>
+            <input id="date" type="date" name="date" value="<?= e($transaction['transaction_date']) ?>" required class="w-full rounded-lg border border-slate-300 px-3 py-3">
+        </div>
+        <div>
+            <label for="description" class="mb-1 block text-sm font-medium">Description</label>
+            <input id="description" name="description" maxlength="255" value="<?= e($transaction['description']) ?>" required class="w-full rounded-lg border border-slate-300 px-3 py-3">
+        </div>
+        <div>
+            <label for="category" class="mb-1 block text-sm font-medium">Catégorie</label>
+            <select id="category" name="category" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-3">
+                <?php foreach ($categories as $category): ?>
+                    <option value="<?= (int)$category['id'] ?>" <?= (int)$category['id'] === (int)$transaction['category_id'] ? 'selected' : '' ?>><?= e($category['name']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <button class="rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700 sm:col-span-2">Enregistrer les changements</button>
+    </form>
+</section>
+
+</main>
+</body>
+</html>
