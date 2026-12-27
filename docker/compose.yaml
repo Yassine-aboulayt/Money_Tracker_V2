@@ -11,8 +11,8 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 3306
-      DB_DATABASE: money_tracker
-      DB_USERNAME: money_user
+      DB_DATABASE: ${DB_DATABASE:-money_tracker}
+      DB_USERNAME: ${DB_USERNAME:-money_user}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     depends_on:
       db:
@@ -24,15 +24,15 @@ services:
     ports:
       - "3307:3306"
     environment:
-      MYSQL_DATABASE: money_tracker
-      MYSQL_USER: money_user
+      MYSQL_DATABASE: ${DB_DATABASE:-money_tracker}
+      MYSQL_USER: ${DB_USERNAME:-money_user}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
     volumes:
       - money_tracker_v2_data:/var/lib/mysql
       - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\""]
       interval: 5s
       timeout: 5s
       retries: 20
