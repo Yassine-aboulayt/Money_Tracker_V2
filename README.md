@@ -44,8 +44,6 @@ Pour arrêter les conteneurs :
 docker compose --env-file .env -f docker/compose.yaml down
 ```
 
-Le fichier `.env` est ignoré par Git et ne doit pas être ajouté au dépôt.
-
 ## Base de données
 
 `database/schema.sql` définit les tables suivantes :
@@ -55,29 +53,6 @@ Le fichier `.env` est ignoré par Git et ne doit pas être ajouté au dépôt.
 - `transactions` : revenus et dépenses, avec leur catégorie, montant et date.
 
 Docker charge le schéma lors de la première initialisation d’un volume MySQL. Un volume existant est conservé et le schéma n’est pas relancé automatiquement.
-
-## Organisation des fichiers
-
-```text
-.
-├── .gitignore
-├── database/schema.sql
-├── docker/compose.yaml
-├── docker/Dockerfile
-├── docs/diagramme-cas-utilisation.md
-├── docs/diagramme-erd.md
-├── src/config/database.php
-├── src/auth.php
-├── src/header.php
-├── src/index.php
-├── src/login.php
-├── src/register.php
-├── src/logout.php
-├── src/categories.php
-├── src/edit_category.php
-├── src/transactions.php
-└── src/edit_transaction.php
-```
 
 ## Sécurité
 
